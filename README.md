@@ -2,16 +2,30 @@
 
 > Turn your coding sessions into a multi-agent orchestrator. Delegate heavy, parallelized, token-intensive, and multi-runtime tasks to Google Antigravity (`agy`) sub-agents in the background while you keep building.
 
+![Orchestrator](https://img.shields.io/badge/Orchestrator-orange)
+![Antigravity CLI](https://img.shields.io/badge/Antigravity_CLI-grey)
+![Agy](https://img.shields.io/badge/AGY-blue)
+![Sub-agents](https://img.shields.io/badge/Sub--agents-black)
+![Gabex Skill](https://img.shields.io/badge/Gabex_Skill-grey)
+![Gabex-orchestrator](https://img.shields.io/badge/gabex--orchestrator-black)
+![Platform](https://img.shields.io/badge/Windows_|_macOS_|_Linux-grey)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 ---
 
-## What is this?
-A workspace-level custom skill (**`gabex-orchestrator`**) stored in your customizations folder (`.agents/skills/gabex-orchestrator/SKILL.md`). When this skill is loaded, your AI coding assistant ceases to operate as an isolated worker and acts instead as a **Principal AI Engineer and Orchestrator**. 
-
-It writes self-contained task briefs, provisions isolated git worktrees, launches background `agy` sub-agents, continues interacting with you on primary feature work, and later collects, verifies, and folds in the completed results.
+## Contents
+- [Why Use This](#why-use-this)
+- [How It Works](#how-it-works)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Concurrency & Safety Model](#concurrency--safety-model)
+- [Author](#author)
+- [License](#license)
 
 ---
 
-## Why Use This?
+## Why Use This
 * **Context & Token Savings**: Move full-repo audits, large refactors, and research sweeps to independent background workers instead of burning through your primary assistant's context window.
 * **Multi-Target Parallelism**: Fan out multiple sub-agents concurrently (e.g. testing, profiling, refactoring) to complete complex engineering milestones in parallel.
 * **Genuinely Independent Reviews**: Bring in a fresh, independent instance of Gemini via Antigravity to review your current implementation or run regression testing.
@@ -26,12 +40,24 @@ It writes self-contained task briefs, provisions isolated git worktrees, launche
 ---
 
 ## How It Works
+
+```mermaid
+graph LR
+    Orchestrator["Gabex Orchestrator"] -->|"writes brief"| Dispatch["agy -p '<task>'"]
+    Orchestrator -->|"keeps building your task"| Orchestrator
+    
+    Dispatch -->|"launched in background"| Decision{"Job Type"}
+    
+    Decision -->|"read-only"| Sandbox["Sandbox Mode (runs concurrently)"]
+    Decision -->|"writes files"| Worktree["Isolated Worktree / Branch"]
+    
+    Sandbox --> Result["Result Log / Output"]
+    Worktree --> Result
+    
+    Result -->|"git diff / typecheck / build"| Verify["Verify Changes"]
+    Verify -->|"approved"| Merge["Folded into Main Branch"]
 ```
-[Primary Session] ──(Briefs & Dispatches)──► [Antigravity Sub-Agent] (Runs in Background)
-       │                                              │
-       ▼ (Keep Coding Concurrently)                   ▼ (Writes code in isolated worktree)
-[User Workspace] ◄──(Merge after verification)────────┘
-```
+
 1. **Brief & Dispatch**: The orchestrator writes a self-contained prompt, launches the task non-interactively via the CLI (`agy -p`), and instantly hands control back to the user.
 2. **Execution**: The sub-agent processes the task inside an isolated Git worktree or read-only sandbox.
 3. **Verification**: When complete, the orchestrator inspects the `git diff`, runs standard linter/build scripts, and requests your approval before merging.
